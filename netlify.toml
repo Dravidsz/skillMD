@@ -1,0 +1,7 @@
+[build]
+  publish = "/"
+
+[[redirects]]
+  from = "/*"
+  to = "/skill-generator-local.html"
+  status = 200
