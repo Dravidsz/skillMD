@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizador de Diagramas - SKILL.md</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border-color: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent-primary: #58a6ff;
+      --accent-secondary: #238636;
+      --accent-purple: #a371f7;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 30px 0;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: var(--text-secondary);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--bg-primary);
+    }
+
+    .btn.primary {
+      background: var(--accent-secondary);
+      border-color: var(--accent-secondary);
+      color: white;
+    }
+
+    .btn.primary:hover {
+      background: #2ea043;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .file-input-wrapper input[type="file"] {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .file-name {
+      margin-left: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .input-section h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 300px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      color: var(--text-primary);
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 13px;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .parsed-info {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .parsed-info h4 {
+      font-size: 13px;
+      color: var(--accent-primary);
+      margin-bottom: 10px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .info-tag {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .info-tag strong {
+      color: var(--accent-purple);
+    }
+
+    .diagram-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .diagram-container {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 500px;
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .diagram-container svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 60px;
+    }
+
+    .placeholder svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    .error {
+      background: rgba(248, 81, 73, 0.1);
+      border: 1px solid var(--accent-danger);
+      border-radius: 8px;
+      padding: 16px;
+      color: var(--accent-danger);
+      margin-bottom: 20px;
+    }
+
+    .success-message {
+      background: rgba(35, 134, 54, 0.1);
+      border: 1px solid var(--accent-secondary);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--accent-secondary);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .zoom-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .zoom-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.2s;
+    }
+
+    .zoom-btn:hover {
+      background: var(--accent-primary);
+      color: var(--bg-primary);
+    }
+
+    .info-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-purple);
+      color: white;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      margin-top: 10px;
+    }
+
+    .diagram-type-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .diagram-type-btn {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .diagram-type-btn:hover,
+    .diagram-type-btn.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--bg-primary);
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border-color);
+      border-top-color: var(--accent-primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Diagramas de Flujo - SKILL.md</h1>
+      <p>Visualizador de diagramas de arquitectura y flujos de desarrollo</p>
+      <span class="info-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        Lee SKILL.md y genera diagramas automaticamente
+      </span>
+    </header>
+
+    <div class="controls">
+      <div class="file-input-wrapper">
+        <button class="btn primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Cargar SKILL.md
+        </button>
+        <input type="file" id="mdFileInput" accept=".md,.markdown" onchange="handleFileLoad(event)">
+      </div>
+      <span class="file-name" id="fileName"></span>
+      <button class="btn" onclick="renderDiagram()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3v18"/>
+          <rect x="4" y="8" width="6" height="4" rx="1"/>
+          <rect x="14" y="8" width="6" height="4" rx="1"/>
+        </svg>
+        Generar Diagrama
+      </button>
+      <button class="btn" onclick="downloadSVG()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Descargar SVG
+      </button>
+    </div>
+
+    <div class="main-content">
+      <div class="input-section">
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Contenido SKILL.md
+        </h3>
+        <textarea id="mermaidInput" placeholder="Carga un archivo .md o pega el contenido aqui..."></textarea>
+        
+        <div class="parsed-info" id="parsedInfo" style="display: none;">
+          <h4>Informacion Extraida:</h4>
+          <div class="info-item" id="stackInfo"></div>
+          <div class="info-item" id="featuresInfo"></div>
+        </div>
+      </div>
+
+      <div class="diagram-section">
+        <div class="diagram-type-selector">
+          <button class="diagram-type-btn active" onclick="setDiagramType('flow')" data-type="flow">Flujo de Desarrollo</button>
+          <button class="diagram-type-btn" onclick="setDiagramType('architecture')" data-type="architecture">Arquitectura</button>
+          <button class="diagram-type-btn" onclick="setDiagramType('dataflow')" data-type="dataflow">Flujo de Datos</button>
+        </div>
+
+        <div id="errorContainer"></div>
+
+        <div class="diagram-container" id="diagramContainer">
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 3v18"/>
+              <rect x="4" y="8" width="6" height="4" rx="1"/>
+              <rect x="14" y="8" width="6" height="4" rx="1"/>
+              <rect x="9" y="16" width="6" height="4" rx="1"/>
+            </svg>
+            <p>Carga un archivo SKILL.md para generar el diagrama</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="zoom-controls">
+    <button class="zoom-btn" onclick="zoomIn()" title="Acercar">+</button>
+    <button class="zoom-btn" onclick="zoomOut()" title="Alejar">−</button>
+    <button class="zoom-btn" onclick="resetZoom()" title="Restablecer">⟲</button>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'dark',
+      themeVariables: {
+        primaryColor: '#58a6ff',
+        primaryTextColor: '#e6edf3',
+        primaryBorderColor: '#30363d',
+        lineColor: '#8b949e',
+        secondaryColor: '#a371f7',
+        tertiaryColor: '#21262d',
+        background: '#0d1117',
+        mainBkg: '#161b22',
+        nodeBorder: '#30363d',
+        clusterBkg: '#21262d',
+        clusterBorder: '#30363d',
+        titleColor: '#e6edf3',
+        edgeLabelBackground: '#161b22'
+      },
+      flowchart: {
+        curve: 'basis',
+        padding: 20,
+        nodeSpacing: 50,
+        rankSpacing: 60
+      },
+      securityLevel: 'loose'
+    });
+
+    let currentZoom = 1;
+    let currentDiagramType = 'flow';
+    let parsedData = null;
+
+    function handleFileLoad(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      document.getElementById('fileName').textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const content = e.target.result;
+        document.getElementById('mermaidInput').value = content;
+        parseAndGenerate(content);
+      };
+      reader.readAsText(file);
+    }
+
+    function parseAndGenerate(content) {
+      parsedData = parseSKILLMd(content);
+      displayParsedInfo(parsedData);
+      renderDiagram();
+    }
+
+    function parseSKILLMd(content) {
+      const data = {
+        name: '',
+        description: '',
+        frontend: '',
+        backend: '',
+        database: '',
+        auth: '',
+        features: [],
+        models: [],
+        folders: []
+      };
+
+      const lines = content.split('\n');
+      let inStackSection = false;
+      let inFeaturesSection = false;
+      let inStructureSection = false;
+
+      const frontMatch = content.match(/name:\s*(.+)/);
+      if (frontMatch) data.name = frontMatch[1].trim();
+
+      const stackMatch = content.match(/## Stack\n([\s\S]*?)(?=##|$)/);
+      if (stackMatch) {
+        const stackContent = stackMatch[1];
+        const feMatch = stackContent.match(/Frontend\s*\|\s*(.+)/);
+        const beMatch = stackContent.match(/Backend\s*\|\s*(.+)/);
+        const dbMatch = stackContent.match(/Base de datos\s*\|\s*(.+)/);
+        const authMatch = stackContent.match(/Autenticacion\s*\|\s*(.+)/);
+
+        if (feMatch) data.frontend = cleanValue(feMatch[1]);
+        if (beMatch) data.backend = cleanValue(beMatch[1]);
+        if (dbMatch) data.database = cleanValue(dbMatch[1]);
+        if (authMatch) data.auth = cleanValue(authMatch[1]);
+      }
+
+      const featuresMatch = content.match(/Funcionalidades principales:\s*(.+?)(?:\n|$)/);
+      if (featuresMatch) {
+        data.features = featuresMatch[1].split(',').map(f => f.trim()).filter(f => f);
+      }
+
+      const modelMatches = content.match(/###\s+(\w+)\s*\n```typescript\n([\s\S]*?)```/g);
+      if (modelMatches) {
+        data.models = modelMatches.map(m => {
+          const match = m.match(/###\s+(\w+)/);
+          return match ? match[1] : 'Unknown';
+        });
+      }
+
+      return data;
+    }
+
+    function cleanValue(val) {
+      return val.replace(/\|/g, '').trim();
+    }
+
+    function displayParsedInfo(data) {
+      const infoDiv = document.getElementById('parsedInfo');
+      const stackInfo = document.getElementById('stackInfo');
+      const featuresInfo = document.getElementById('featuresInfo');
+
+      infoDiv.style.display = 'block';
+
+      stackInfo.innerHTML = `
+        ${data.frontend ? `<span class="info-tag"><strong>Frontend:</strong> ${data.frontend}</span>` : ''}
+        ${data.backend ? `<span class="info-tag"><strong>Backend:</strong> ${data.backend}</span>` : ''}
+        ${data.database ? `<span class="info-tag"><strong>DB:</strong> ${data.database}</span>` : ''}
+        ${data.auth ? `<span class="info-tag"><strong>Auth:</strong> ${data.auth}</span>` : ''}
+      `;
+
+      featuresInfo.innerHTML = data.features.length > 0 
+        ? data.features.map(f => `<span class="info-tag">${f}</span>`).join('')
+        : '<span class="info-tag">Carrito, Wishlist, Busqueda</span>';
+    }
+
+    function setDiagramType(type) {
+      currentDiagramType = type;
+      document.querySelectorAll('.diagram-type-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+      if (parsedData) renderDiagram();
+    }
+
+    function generateFlowDiagram(data) {
+      const fe = data.frontend.split(' ')[0] || 'Frontend';
+      const be = data.backend.split(' ')[0] || 'Backend';
+      const db = data.database.split('+')[0].trim() || 'DB';
+      
+      return `flowchart TD
+        INICIO["🚀 INICIO"] --> STACK
+        STACK["💻 STACK: ${fe} + ${be}"] --> ESTRUCTURA
+        ESTRUCTURA["📁 ESTRUCTURA"] --> MODELOS
+        MODELOS["💾 MODELOS"] --> CLEANCODE
+        CLEANCODE["✨ CLEAN CODE"] --> SEGURIDAD
+        SEGURIDAD["🔐 SEGURIDAD"] --> DESPLIEGUE
+        DESPLIEGUE["🚀 DESPLIEGUE"] --> AUTENTICACION
+        AUTENTICACION["🔐 AUTENTICACION"] --> CHECKLIST
+        CHECKLIST["✅ CHECKLIST"] --> PRODUCCION
+
+        PRODUCCION["🎉 PRODUCCION"]
+
+        classDef paso fill:#e0f2fe,stroke:#0284c7,stroke-width:2,color:#0369a1
+        classDef done fill:#34d399,stroke:#059669,stroke-width:3,color:#fff
+
+        class INICIO,STACK,ESTRUCTURA,MODELOS,CLEANCODE,SEGURIDAD,DESPLIEGUE,AUTENTICACION,CHECKLIST paso
+        class PRODUCCION done`;
+    }
+
+    function generateArchitectureDiagram(data) {
+      const fe = data.frontend.split(' ')[0] || 'Frontend';
+      const be = data.backend.split(' ')[0] || 'Backend';
+      const db = data.database.split('+')[0].trim() || 'DB';
+      const auth = data.auth.split('+')[0].trim() || 'Auth';
+
+      return `flowchart TB
+        subgraph CLIENT["🌐 CLIENTE"]
+          FE["${fe}"]
+          UI["UI Components"]
+          STATE["State Management"]
+        end
+
+        subgraph SERVER["⚙️ SERVIDOR"]
+          API["API Layer"]
+          ROUTES["Routes"]
+          MIDDLEWARE["Middleware"]
+        end
+
+        subgraph BACKEND["🔧 BACKEND"]
+          BE["${be}"]
+          SERVICES["Services"]
+          VALIDATION["Validation (Zod)"]
+        end
+
+        subgraph DB["💾 BASE DE DATOS"]
+          DATABASE["${db}"]
+          MODELS["Models/Schemas"]
+        end
+
+        subgraph AUTH["🔐 AUTENTICACION"]
+          AUTH_PROVIDER["${auth}"]
+          JWT["JWT Tokens"]
+        end
+
+        subgraph EXTERNAL["🔗 EXTERNOS"]
+          STRIPE["Stripe Pagos"]
+          EMAIL["Email Service"]
+        end
+
+        FE --> API
+        UI --> STATE
+        STATE --> API
+        API --> ROUTES
+        ROUTES --> MIDDLEWARE
+        MIDDLEWARE --> SERVICES
+        SERVICES --> BE
+        BE --> DATABASE
+        MODELS --> DATABASE
+        SERVICES --> VALIDATION
+        API --> AUTH_PROVIDER
+        AUTH_PROVIDER --> JWT
+        SERVICES --> STRIPE
+        SERVICES --> EMAIL
+
+        classDef client fill:#e0f2fe,stroke:#0284c7,stroke-width:2,color:#0369a1
+        classDef server fill:#dcfce7,stroke:#16a34a,stroke-width:2,color:#15803d
+        classDef backend fill:#fef3c7,stroke:#d97706,stroke-width:2,color:#92400e
+        classDef db fill:#ede9fe,stroke:#7c3aed,stroke-width:2,color:#6d28d9
+        classDef auth fill:#fee2e2,stroke:#dc2626,stroke-width:2,color:#b91c1c
+        classDef external fill:#fce7f3,stroke:#db2777,stroke-width:2,color:#9d174d
+
+        class FE,UI,STATE client
+        class API,ROUTES,MIDDLEWARE server
+        class BE,SERVICES,VALIDATION backend
+        class DATABASE,MODELS db
+        class AUTH_PROVIDER,JWT auth
+        class STRIPE,EMAIL external`;
+    }
+
+    function generateDataFlowDiagram(data) {
+      const fe = data.frontend.split(' ')[0] || 'Frontend';
+      const features = data.features.length > 0 ? data.features.slice(0, 4).join(', ') : 'Carrito, Wishlist';
+
+      return `flowchart LR
+        subgraph USER["👤 USUARIO"]
+          BROWSER["Navegador"]
+          MOBILE["Mobile App"]
+        end
+
+        subgraph FRONTEND["💻 FRONTEND (${fe})"]
+          PAGES["Pages"]
+          COMPONENTS["Components"]
+          STORE["Store"]
+          API_CLIENT["API Client"]
+        end
+
+        subgraph BACKEND_API["🔄 API REST"]
+          ROUTES["Routes"]
+          CONTROLLERS["Controllers"]
+          MIDDLEWARE["Middleware"]
+        end
+
+        subgraph SERVICES["⚙️ SERVICES"]
+          BUSINESS_LOGIC["Business Logic"]
+          VALIDATION["Validation"]
+        end
+
+        subgraph DATA["💾 DATA LAYER"]
+          ORM["ORM"]
+          DB["Database"]
+        end
+
+        subgraph FEATURES["📦 FUNCIONALIDADES"]
+          CART["🛒 Carrito"]
+          WISHLIST["❤️ Wishlist"]
+          PRODUCTS["📱 Productos"]
+          CHECKOUT["💳 Checkout"]
+        end
+
+        BROWSER --> PAGES
+        MOBILE --> PAGES
+        PAGES --> COMPONENTS
+        COMPONENTS --> STORE
+        STORE --> API_CLIENT
+        API_CLIENT --> ROUTES
+        ROUTES --> CONTROLLERS
+        CONTROLLERS --> MIDDLEWARE
+        MIDDLEWARE --> BUSINESS_LOGIC
+        BUSINESS_LOGIC --> VALIDATION
+        VALIDATION --> ORM
+        ORM --> DB
+
+        CART --> COMPONENTS
+        WISHLIST --> COMPONENTS
+        PRODUCTS --> COMPONENTS
+        CHECKOUT --> COMPONENTS
+
+        classDef user fill:#e0f2fe,stroke:#0284c7,stroke-width:2,color:#0369a1
+        classDef frontend fill:#dcfce7,stroke:#16a34a,stroke-width:2,color:#15803d
+        classDef backend fill:#fef3c7,stroke:#d97706,stroke-width:2,color:#92400e
+        classDef data fill:#ede9fe,stroke:#7c3aed,stroke-width:2,color:#6d28d9
+        classDef features fill:#fee2e2,stroke:#dc2626,stroke-width:2,color:#b91c1c
+
+        class BROWSER,MOBILE user
+        class PAGES,COMPONENTS,STORE,API_CLIENT frontend
+        class ROUTES,CONTROLLERS,MIDDLEWARE,BUSINESS_LOGIC,VALIDATION backend
+        class ORM,DB data
+        class CART,WISHLIST,PRODUCTS,CHECKOUT features`;
+    }
+
+    async function renderDiagram() {
+      const input = document.getElementById('mermaidInput').value.trim();
+      const container = document.getElementById('diagramContainer');
+      const errorContainer = document.getElementById('errorContainer');
+
+      errorContainer.innerHTML = '';
+
+      if (!input) {
+        container.innerHTML = `
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 3v18"/>
+              <rect x="4" y="8" width="6" height="4" rx="1"/>
+              <rect x="14" y="8" width="6" height="4" rx="1"/>
+              <rect x="9" y="16" width="6" height="4" rx="1"/>
+            </svg>
+            <p>Carga un archivo SKILL.md para generar el diagrama</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!parsedData) {
+        parsedData = parseSKILLMd(input);
+        displayParsedInfo(parsedData);
+      }
+
+      let mermaidCode = '';
+      
+      switch (currentDiagramType) {
+        case 'architecture':
+          mermaidCode = generateArchitectureDiagram(parsedData);
+          break;
+        case 'dataflow':
+          mermaidCode = generateDataFlowDiagram(parsedData);
+          break;
+        default:
+          mermaidCode = generateFlowDiagram(parsedData);
+      }
+
+      try {
+        container.innerHTML = '<div class="loading"><div class="spinner"></div>Generando diagrama...</div>';
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        const id = 'diagram-' + Date.now();
+        const { svg } = await mermaid.render(id, mermaidCode);
+        
+        container.innerHTML = `<div style="transform: scale(${currentZoom}); transform-origin: center; transition: transform 0.2s;">${svg}</div>`;
+      } catch (error) {
+        errorContainer.innerHTML = `
+          <div class="error">
+            <strong>Error al renderizar el diagrama:</strong>
+            <p>${error.message}</p>
+          </div>
+        `;
+        console.error('Mermaid error:', error);
+      }
+    }
+
+    function zoomIn() {
+      currentZoom = Math.min(currentZoom + 0.1, 2);
+      applyZoom();
+    }
+
+    function zoomOut() {
+      currentZoom = Math.max(currentZoom - 0.1, 0.5);
+      applyZoom();
+    }
+
+    function resetZoom() {
+      currentZoom = 1;
+      applyZoom();
+    }
+
+    function applyZoom() {
+      const container = document.getElementById('diagramContainer');
+      const diagramWrapper = container.querySelector('div');
+      if (diagramWrapper) {
+        diagramWrapper.style.transform = `scale(${currentZoom})`;
+      }
+    }
+
+    function downloadSVG() {
+      const container = document.getElementById('diagramContainer');
+      const svg = container.querySelector('svg');
+      
+      if (!svg) {
+        alert('No hay diagrama para descargar. Renderiza uno primero.');
+        return;
+      }
+
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const blob = new Blob([svgData], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `diagrama-${currentDiagramType}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const content = sessionStorage.getItem('skillmd_diagram_content');
+      if (content) {
+        document.getElementById('mermaidInput').value = content;
+        sessionStorage.removeItem('skillmd_diagram_content');
+        parseAndGenerate(content);
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const diagramData = params.get('data');
+      const diagramType = params.get('type');
+      
+      if (diagramType) {
+        setDiagramType(diagramType);
+      }
+      
+      if (diagramData) {
+        try {
+          const decoded = decodeURIComponent(diagramData);
+          document.getElementById('mermaidInput').value = decoded;
+          parseAndGenerate(decoded);
+        } catch (e) {
+          console.error('Error decoding diagram data:', e);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

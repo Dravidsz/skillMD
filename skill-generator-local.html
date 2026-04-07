@@ -1,0 +1,3211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKILL.md Generator - Ecommerce (Local)</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --bg-hover: #30363d;
+      --border-color: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent-primary: #58a6ff;
+      --accent-secondary: #238636;
+      --accent-danger: #f85149;
+      --accent-warning: #d29922;
+      --accent-purple: #a371f7;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .app-container {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar - Skills Guardados */
+    .sidebar {
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      padding: 20px;
+      overflow-y: auto;
+      max-height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar-header h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-header .count {
+      background: var(--accent-primary);
+      color: var(--bg-primary);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .saved-skills-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .saved-skill-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .saved-skill-card:hover {
+      border-color: var(--accent-primary);
+      transform: translateX(4px);
+    }
+
+    .saved-skill-card .skill-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .saved-skill-card .skill-type {
+      font-size: 12px;
+      color: var(--accent-purple);
+      margin-bottom: 8px;
+    }
+
+    .saved-skill-card .skill-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .saved-skill-card .expires {
+      color: var(--accent-warning);
+    }
+
+    .saved-skill-card .delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .saved-skill-card .delete-btn:hover {
+      color: var(--accent-danger);
+      background: rgba(248, 81, 73, 0.1);
+    }
+
+    .no-saved-skills {
+      text-align: center;
+      padding: 30px 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .no-saved-skills svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 10px;
+      opacity: 0.5;
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 30px 40px;
+      overflow-y: auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: var(--text-secondary);
+      font-size: 16px;
+    }
+
+    .header .badge {
+      display: inline-block;
+      background: var(--accent-secondary);
+      color: white;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    /* Form Section */
+    .form-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-group label .required {
+      color: var(--accent-danger);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+    }
+
+    .form-select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b949e' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    /* Tags Input */
+    .tags-container {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 8px;
+      min-height: 48px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      cursor: text;
+      transition: all 0.2s ease;
+    }
+
+    .tags-container:focus-within {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+    }
+
+    .tag {
+      background: var(--accent-primary);
+      color: var(--bg-primary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: tagAppear 0.2s ease;
+    }
+
+    @keyframes tagAppear {
+      from {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .tag .remove-tag {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .tag .remove-tag:hover {
+      opacity: 1;
+    }
+
+    .tags-input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 14px;
+      flex: 1;
+      min-width: 120px;
+      padding: 4px;
+    }
+
+    .tags-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .tags-suggestions {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Generate Button */
+    .generate-btn {
+      background: linear-gradient(135deg, var(--accent-secondary), #2ea043);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .generate-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(35, 134, 54, 0.4);
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Output Section */
+    .output-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-tertiary);
+    }
+
+    .output-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cache-badge {
+      background: var(--accent-warning);
+      color: var(--bg-primary);
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .local-badge {
+      background: var(--accent-secondary);
+      color: white;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .output-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: var(--bg-hover);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--bg-primary);
+    }
+
+    .action-btn.success {
+      background: var(--accent-secondary);
+      border-color: var(--accent-secondary);
+      color: white;
+    }
+
+    .output-content {
+      padding: 20px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .output-placeholder {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .output-placeholder svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    .output-placeholder p {
+      font-size: 14px;
+    }
+
+    /* Markdown Output with Syntax Highlighting */
+    .markdown-output {
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      color: var(--text-primary);
+    }
+
+    .markdown-output .md-header {
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .markdown-output .md-header-1 { font-size: 1.6em; }
+    .markdown-output .md-header-2 { font-size: 1.3em; color: var(--accent-purple); }
+    .markdown-output .md-header-3 { font-size: 1.1em; color: #79c0ff; }
+
+    .markdown-output .md-code-block {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    .markdown-output .md-inline-code {
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #ff7b72;
+    }
+
+    .markdown-output .md-list-item {
+      color: var(--text-secondary);
+    }
+
+    .markdown-output .md-frontmatter {
+      color: var(--accent-warning);
+      background: rgba(210, 153, 34, 0.1);
+      padding: 10px;
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+    }
+
+    .markdown-output .md-checkbox {
+      color: var(--accent-secondary);
+    }
+
+    /* Error Display */
+    .error-message {
+      background: rgba(248, 81, 73, 0.1);
+      border: 1px solid var(--accent-danger);
+      border-radius: var(--radius);
+      padding: 16px;
+      color: var(--accent-danger);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .error-message svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .error-message .error-content h4 {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .error-message .error-content p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-hover);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: -300px;
+        top: 0;
+        width: 280px;
+        height: 100vh;
+        z-index: 100;
+        transition: left 0.3s ease;
+      }
+
+      .sidebar.open {
+        left: 0;
+      }
+
+      .sidebar-toggle {
+        display: flex;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-group.full-width {
+        grid-column: span 1;
+      }
+
+      .main-content {
+        padding: 20px;
+      }
+    }
+
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--accent-primary);
+      color: var(--bg-primary);
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+      z-index: 99;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar-toggle {
+        display: flex;
+      }
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 99;
+    }
+
+    .overlay.active {
+      display: block;
+    }
+
+    /* Ecommerce Type Cards */
+    .ecommerce-types {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .ecommerce-types {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .ecommerce-types {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .ecommerce-type-card {
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ecommerce-type-card:hover {
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+    }
+
+    .ecommerce-type-card.selected {
+      border-color: var(--accent-primary);
+      background: rgba(88, 166, 255, 0.1);
+    }
+
+    .ecommerce-type-card .icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .ecommerce-type-card .name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar - Skills Guardados -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2>Skills Guardados</h2>
+        <span class="count" id="savedCount">0</span>
+      </div>
+      <div class="saved-skills-list" id="savedSkillsList">
+        <div class="no-saved-skills">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+          <p>No hay skills guardados</p>
+          <p style="font-size: 11px; margin-top: 4px;">Los skills se guardan por 5 horas</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Overlay for mobile -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Mobile sidebar toggle -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+    </button>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="header">
+        <h1>SKILL.md Generator</h1>
+        <p>Genera archivos SKILL.md profesionales para proyectos de ecommerce</p>
+        <span class="badge">Sin API - Generacion Local</span>
+      </header>
+
+      <!-- Form Section -->
+      <section class="form-section">
+        <div class="form-grid">
+          <!-- Skill Name -->
+          <div class="form-group">
+            <label>
+              Nombre del Skill <span class="required">*</span>
+            </label>
+            <input type="text" class="form-input" id="skillName" placeholder="ej: tienda-moda-react">
+          </div>
+
+          <!-- Empty space for alignment -->
+          <div class="form-group"></div>
+
+          <!-- Ecommerce Type -->
+          <div class="form-group full-width">
+            <label>Tipo de Ecommerce <span class="required">*</span></label>
+            <div class="ecommerce-types" id="ecommerceTypes">
+              <div class="ecommerce-type-card" data-value="Ropa y moda">
+                <div class="icon">👗</div>
+                <div class="name">Ropa y moda</div>
+              </div>
+              <div class="ecommerce-type-card" data-value="Electronica y tecnologia">
+                <div class="icon">💻</div>
+                <div class="name">Electronica y tecnologia</div>
+              </div>
+              <div class="ecommerce-type-card" data-value="Alimentos y bebidas">
+                <div class="icon">🍕</div>
+                <div class="name">Alimentos y bebidas</div>
+              </div>
+              <div class="ecommerce-type-card" data-value="Joyeria y accesorios">
+                <div class="icon">💎</div>
+                <div class="name">Joyeria y accesorios</div>
+              </div>
+              <div class="ecommerce-type-card" data-value="Farmacia y salud">
+                <div class="icon">💊</div>
+                <div class="name">Farmacia y salud</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frontend -->
+          <div class="form-group">
+            <label>Frontend</label>
+            <select class="form-select" id="frontend">
+              <option value="React 18 + TypeScript + Vite">React 18 + TypeScript + Vite</option>
+              <option value="Next.js 14">Next.js 14</option>
+              <option value="Vue 3 + TypeScript">Vue 3 + TypeScript</option>
+            </select>
+          </div>
+
+          <!-- Backend -->
+          <div class="form-group">
+            <label>Backend</label>
+            <select class="form-select" id="backend">
+              <option value="Node.js + Express + TypeScript">Node.js + Express + TypeScript</option>
+              <option value="Node.js + Fastify">Node.js + Fastify</option>
+              <option value="NestJS">NestJS</option>
+            </select>
+          </div>
+
+          <!-- Database -->
+          <div class="form-group">
+            <label>Base de Datos</label>
+            <select class="form-select" id="database">
+              <option value="MongoDB + Mongoose">MongoDB + Mongoose</option>
+              <option value="PostgreSQL + Prisma">PostgreSQL + Prisma</option>
+              <option value="MySQL + Drizzle">MySQL + Drizzle</option>
+            </select>
+          </div>
+
+          <!-- Auth -->
+          <div class="form-group">
+            <label>Autenticacion</label>
+            <select class="form-select" id="auth">
+              <option value="JWT + bcrypt">JWT + bcrypt</option>
+              <option value="Auth0">Auth0</option>
+              <option value="Firebase Auth">Firebase Auth</option>
+            </select>
+          </div>
+
+          <!-- Features Tags -->
+          <div class="form-group full-width">
+            <label>Funcionalidades (Enter para agregar, click para eliminar)</label>
+            <div class="tags-container" id="tagsContainer">
+              <input type="text" class="tags-input" id="tagsInput" placeholder="ej: carrito de compras, wishlist, filtros...">
+            </div>
+            <div class="tags-suggestions">
+              Sugerencias: carrito de compras, wishlist, busqueda avanzada, filtros, reviews, cupones, tracking de pedidos
+            </div>
+          </div>
+
+          <!-- Special Requirements -->
+          <div class="form-group full-width">
+            <label>Requisitos Especiales (opcional)</label>
+            <textarea class="form-textarea" id="specialRequirements" placeholder="Describe requisitos adicionales especificos para tu proyecto..."></textarea>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button class="generate-btn" id="generateBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          Generar SKILL.md
+        </button>
+      </section>
+
+      <!-- Output Section -->
+      <section class="output-section" id="outputSection">
+        <div class="output-header">
+          <h3>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            SKILL.md Generado
+            <span class="cache-badge" id="cacheBadge" style="display: none;">Desde cache</span>
+            <span class="local-badge" id="localBadge" style="display: none;">Local</span>
+          </h3>
+          <div class="output-actions" id="outputActions" style="display: none;">
+            <button class="action-btn" id="copyBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copiar
+            </button>
+            <button class="action-btn" id="downloadBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Descargar
+            </button>
+            <button class="action-btn" id="diagramBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3v18"/>
+                <rect x="4" y="8" width="6" height="4" rx="1"/>
+                <rect x="14" y="8" width="6" height="4" rx="1"/>
+                <rect x="9" y="16" width="6" height="4" rx="1"/>
+                <path d="M7 12v2a2 2 0 0 0 2 2h1"/>
+                <path d="M17 12v2a2 2 0 0 1-2 2h-1"/>
+              </svg>
+              Ver Diagrama
+            </button>
+          </div>
+        </div>
+        <div class="output-content" id="outputContent">
+          <div class="output-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <p>Completa el formulario y presiona "Generar" para crear tu SKILL.md</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ==========================================
+    // State Management
+    // ==========================================
+    const state = {
+      selectedEcommerceType: null,
+      features: [],
+      currentContent: null,
+      currentDiagram: null,
+      isFromCache: false
+    };
+
+    // ==========================================
+    // DOM Elements
+    // ==========================================
+    const elements = {
+      skillName: document.getElementById('skillName'),
+      ecommerceTypes: document.getElementById('ecommerceTypes'),
+      frontend: document.getElementById('frontend'),
+      backend: document.getElementById('backend'),
+      database: document.getElementById('database'),
+      auth: document.getElementById('auth'),
+      tagsContainer: document.getElementById('tagsContainer'),
+      tagsInput: document.getElementById('tagsInput'),
+      specialRequirements: document.getElementById('specialRequirements'),
+      generateBtn: document.getElementById('generateBtn'),
+      outputSection: document.getElementById('outputSection'),
+      outputContent: document.getElementById('outputContent'),
+      outputActions: document.getElementById('outputActions'),
+      cacheBadge: document.getElementById('cacheBadge'),
+      localBadge: document.getElementById('localBadge'),
+      copyBtn: document.getElementById('copyBtn'),
+      downloadBtn: document.getElementById('downloadBtn'),
+      diagramBtn: document.getElementById('diagramBtn'),
+      sidebar: document.getElementById('sidebar'),
+      sidebarToggle: document.getElementById('sidebarToggle'),
+      overlay: document.getElementById('overlay'),
+      savedSkillsList: document.getElementById('savedSkillsList'),
+      savedCount: document.getElementById('savedCount')
+    };
+
+    // ==========================================
+    // Ecommerce Domain Data
+    // ==========================================
+    const ecommerceData = {
+      'Ropa y moda': {
+        description: 'Skill para desarrollo de tiendas de ropa, moda y accesorios de vestir. Usar cuando el proyecto involucre catalogo de prendas con tallas, colores, temporadas, lookbooks, o cualquier producto textil/fashion.',
+        productFields: `  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  price: number;
+  compareAtPrice?: number;
+  sku: string;
+  barcode?: string;
+  
+  // Campos especificos de moda
+  category: 'tops' | 'bottoms' | 'dresses' | 'outerwear' | 'accessories' | 'footwear';
+  subcategory: string;
+  gender: 'male' | 'female' | 'unisex' | 'kids';
+  sizes: Array<{
+    size: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL' | string;
+    stock: number;
+    sku: string;
+  }>;
+  colors: Array<{
+    name: string;
+    hexCode: string;
+    images: string[];
+    stock: number;
+  }>;
+  material: string[];           // ['100% Algodon', 'Poliester']
+  careInstructions: string[];   // ['Lavar a 30C', 'No usar secadora']
+  season: 'spring' | 'summer' | 'fall' | 'winter' | 'all-season';
+  collection?: string;          // 'Primavera 2024'
+  brand: string;
+  fit: 'slim' | 'regular' | 'loose' | 'oversized';
+  
+  // SEO y metadata
+  images: string[];
+  tags: string[];
+  isActive: boolean;
+  isFeatured: boolean;
+  createdAt: Date;
+  updatedAt: Date;`,
+        extraModels: `// Modelo de Talla
+interface Size {
+  id: string;
+  name: string;           // 'M', '38', '10 US'
+  type: 'letter' | 'number' | 'international';
+  measurements: {
+    chest?: number;       // cm
+    waist?: number;
+    hips?: number;
+    length?: number;
+  };
+  sortOrder: number;
+}
+
+// Modelo de Lookbook/Outfit
+interface Lookbook {
+  id: string;
+  title: string;
+  description: string;
+  coverImage: string;
+  products: string[];     // Product IDs
+  season: string;
+  publishedAt: Date;
+  isActive: boolean;
+}`
+      },
+      'Electronica y tecnologia': {
+        description: 'Skill para desarrollo de tiendas de electronica, gadgets y tecnologia. Usar cuando el proyecto involucre especificaciones tecnicas, garantias, compatibilidad de productos, comparadores tecnicos.',
+        productFields: `  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  price: number;
+  compareAtPrice?: number;
+  sku: string;
+  barcode?: string;
+  
+  // Campos especificos de electronica
+  category: 'smartphones' | 'laptops' | 'tablets' | 'audio' | 'gaming' | 'accessories' | 'wearables';
+  subcategory: string;
+  brand: string;
+  model: string;
+  
+  // Especificaciones tecnicas
+  specifications: {
+    processor?: string;
+    ram?: string;
+    storage?: string;
+    screenSize?: string;
+    screenResolution?: string;
+    battery?: string;
+    camera?: string;
+    connectivity?: string[];
+    ports?: string[];
+    dimensions?: {
+      width: number;
+      height: number;
+      depth: number;
+      unit: 'mm' | 'cm';
+    };
+    weight?: {
+      value: number;
+      unit: 'g' | 'kg';
+    };
+  };
+  
+  // Garantia y soporte
+  warranty: {
+    months: number;
+    type: 'manufacturer' | 'extended' | 'store';
+    coverage: string;
+  };
+  
+  // Compatibilidad
+  compatibility: string[];      // ['iPhone 15', 'Samsung S24']
+  systemRequirements?: string[];
+  
+  // Stock y disponibilidad
+  stock: number;
+  condition: 'new' | 'refurbished' | 'open-box';
+  
+  // SEO y metadata
+  images: string[];
+  documents?: string[];         // Manuales PDF
+  tags: string[];
+  isActive: boolean;
+  isFeatured: boolean;
+  createdAt: Date;
+  updatedAt: Date;`,
+        extraModels: `// Modelo de Comparacion de Productos
+interface ProductComparison {
+  id: string;
+  products: string[];           // Product IDs (max 4)
+  createdBy?: string;           // User ID si esta logueado
+  sessionId?: string;           // Para usuarios anonimos
+  createdAt: Date;
+}
+
+// Modelo de Garantia Extendida
+interface ExtendedWarranty {
+  id: string;
+  productId: string;
+  orderId: string;
+  userId: string;
+  months: number;
+  price: number;
+  startsAt: Date;
+  endsAt: Date;
+  coverage: string[];
+  status: 'active' | 'expired' | 'claimed';
+}`
+      },
+      'Alimentos y bebidas': {
+        description: 'Skill para desarrollo de tiendas de alimentos, bebidas, supermercados online o delivery de comida. Usar cuando el proyecto involucre fechas de caducidad, alergenos, informacion nutricional, productos perecederos.',
+        productFields: `  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  price: number;
+  compareAtPrice?: number;
+  sku: string;
+  barcode: string;              // EAN/UPC obligatorio
+  
+  // Campos especificos de alimentos
+  category: 'fresh' | 'frozen' | 'pantry' | 'beverages' | 'dairy' | 'bakery' | 'meat' | 'produce';
+  subcategory: string;
+  brand: string;
+  
+  // Informacion nutricional (por 100g/ml)
+  nutritionalInfo: {
+    servingSize: string;        // '100g', '250ml'
+    calories: number;
+    totalFat: number;
+    saturatedFat: number;
+    carbohydrates: number;
+    sugars: number;
+    fiber: number;
+    protein: number;
+    sodium: number;
+    additionalNutrients?: Record<string, number>;
+  };
+  
+  // Alergenos e ingredientes
+  allergens: Array<'gluten' | 'dairy' | 'eggs' | 'nuts' | 'peanuts' | 'soy' | 'fish' | 'shellfish' | 'sesame'>;
+  ingredients: string;
+  
+  // Certificaciones
+  certifications: Array<'organic' | 'vegan' | 'vegetarian' | 'gluten-free' | 'kosher' | 'halal' | 'non-gmo'>;
+  
+  // Almacenamiento y caducidad
+  storageInstructions: string;
+  shelfLife: number;            // dias
+  expirationDate?: Date;
+  requiresRefrigeration: boolean;
+  
+  // Peso y medidas
+  weight: {
+    net: number;
+    gross: number;
+    unit: 'g' | 'kg' | 'ml' | 'l';
+  };
+  unitsPerPack?: number;
+  
+  // Stock
+  stock: number;
+  
+  // SEO y metadata
+  images: string[];
+  countryOfOrigin: string;
+  tags: string[];
+  isActive: boolean;
+  isFeatured: boolean;
+  createdAt: Date;
+  updatedAt: Date;`,
+        extraModels: `// Modelo de Lote/Batch
+interface ProductBatch {
+  id: string;
+  productId: string;
+  batchNumber: string;
+  manufacturingDate: Date;
+  expirationDate: Date;
+  quantity: number;
+  remainingQuantity: number;
+  supplierId: string;
+  receivedAt: Date;
+  status: 'available' | 'low-stock' | 'expired' | 'recalled';
+}
+
+// Modelo de Receta/Combo
+interface Recipe {
+  id: string;
+  title: string;
+  description: string;
+  prepTime: number;             // minutos
+  cookTime: number;
+  servings: number;
+  difficulty: 'easy' | 'medium' | 'hard';
+  ingredients: Array<{
+    productId: string;
+    quantity: number;
+    unit: string;
+  }>;
+  instructions: string[];
+  images: string[];
+  tags: string[];
+  isActive: boolean;
+}`
+      },
+      'Joyeria y accesorios': {
+        description: 'Skill para desarrollo de tiendas de joyeria, relojes y accesorios de lujo. Usar cuando el proyecto involucre materiales preciosos (oro, plata, platino), quilates, piedras preciosas, certificaciones de autenticidad.',
+        productFields: `  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  price: number;
+  compareAtPrice?: number;
+  sku: string;
+  
+  // Campos especificos de joyeria
+  category: 'rings' | 'necklaces' | 'bracelets' | 'earrings' | 'watches' | 'brooches' | 'cufflinks';
+  subcategory: string;
+  brand?: string;
+  collection?: string;
+  
+  // Material principal
+  primaryMaterial: {
+    type: 'gold' | 'silver' | 'platinum' | 'palladium' | 'titanium' | 'steel';
+    purity?: string;            // '18K', '925', '950'
+    color?: 'yellow' | 'white' | 'rose';
+    weight: number;             // gramos
+  };
+  
+  // Piedras preciosas
+  gemstones?: Array<{
+    type: 'diamond' | 'ruby' | 'sapphire' | 'emerald' | 'pearl' | 'amethyst' | 'topaz' | string;
+    carat: number;
+    cut?: 'round' | 'princess' | 'oval' | 'cushion' | 'emerald' | 'pear' | 'marquise';
+    color?: string;
+    clarity?: 'FL' | 'IF' | 'VVS1' | 'VVS2' | 'VS1' | 'VS2' | 'SI1' | 'SI2' | 'I1' | 'I2' | 'I3';
+    certification?: string;     // 'GIA', 'IGI'
+    quantity: number;
+  }>;
+  
+  // Dimensiones
+  dimensions: {
+    length?: number;
+    width?: number;
+    thickness?: number;
+    ringSize?: string;          // Para anillos
+    chainLength?: number;       // Para collares
+    unit: 'mm' | 'cm';
+  };
+  
+  // Certificaciones y autenticidad
+  certifications: Array<{
+    type: 'authenticity' | 'gemstone' | 'appraisal';
+    issuer: string;
+    number: string;
+    date: Date;
+    documentUrl?: string;
+  }>;
+  
+  // Cuidados
+  careInstructions: string[];
+  
+  // Personalizacion
+  customizable: boolean;
+  engravingAvailable: boolean;
+  maxEngravingChars?: number;
+  
+  // Stock (joyeria suele ser unico)
+  stock: number;
+  isOneOfAKind: boolean;
+  
+  // SEO y metadata
+  images: string[];
+  video?: string;
+  tags: string[];
+  isActive: boolean;
+  isFeatured: boolean;
+  createdAt: Date;
+  updatedAt: Date;`,
+        extraModels: `// Modelo de Certificado de Autenticidad
+interface AuthenticationCertificate {
+  id: string;
+  productId: string;
+  certificateNumber: string;
+  issuedBy: string;
+  issuedAt: Date;
+  validUntil?: Date;
+  documentUrl: string;
+  qrCode: string;
+  verificationUrl: string;
+}
+
+// Modelo de Tasacion/Appraisal
+interface Appraisal {
+  id: string;
+  productId: string;
+  appraiser: string;
+  appraisalDate: Date;
+  marketValue: number;
+  insuranceValue: number;
+  description: string;
+  documentUrl: string;
+  validUntil: Date;
+}`
+      },
+      'Farmacia y salud': {
+        description: 'Skill para desarrollo de farmacias online o tiendas de productos de salud. Usar cuando el proyecto involucre medicamentos, prescripciones, principios activos, dosis, contraindicaciones, productos regulados.',
+        productFields: `  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  price: number;
+  compareAtPrice?: number;
+  sku: string;
+  barcode: string;
+  
+  // Campos especificos de farmacia
+  category: 'medications' | 'vitamins' | 'personal-care' | 'baby' | 'first-aid' | 'medical-devices' | 'beauty';
+  subcategory: string;
+  brand: string;
+  manufacturer: string;
+  
+  // Informacion farmaceutica
+  activeIngredients: Array<{
+    name: string;
+    amount: number;
+    unit: 'mg' | 'g' | 'ml' | 'mcg' | 'IU';
+  }>;
+  
+  dosageForm: 'tablet' | 'capsule' | 'liquid' | 'cream' | 'gel' | 'spray' | 'drops' | 'injection' | 'patch';
+  strength?: string;            // '500mg', '10mg/ml'
+  packSize: number;             // Cantidad en el paquete
+  
+  // Prescripcion y regulacion
+  prescriptionRequired: boolean;
+  controlledSubstance: boolean;
+  ageRestriction?: number;      // Edad minima
+  
+  // Advertencias medicas
+  contraindications: string[];
+  sideEffects: string[];
+  warnings: string[];
+  interactions: string[];       // Interacciones con otros medicamentos
+  
+  // Uso
+  dosageInstructions: string;
+  usageFrequency?: string;      // 'Cada 8 horas'
+  routeOfAdministration: 'oral' | 'topical' | 'inhalation' | 'injection' | 'rectal' | 'ophthalmic';
+  
+  // Almacenamiento
+  storageConditions: string;
+  requiresRefrigeration: boolean;
+  expirationDate?: Date;
+  shelfLife: number;            // meses
+  
+  // Regulatorio
+  registrationNumber?: string;  // Numero de registro sanitario
+  approvalDate?: Date;
+  
+  // Stock
+  stock: number;
+  
+  // SEO y metadata
+  images: string[];
+  leafletUrl?: string;          // Prospecto PDF
+  tags: string[];
+  isActive: boolean;
+  isFeatured: boolean;
+  createdAt: Date;
+  updatedAt: Date;`,
+        extraModels: `// Modelo de Prescripcion
+interface Prescription {
+  id: string;
+  userId: string;
+  doctorName: string;
+  doctorLicense: string;
+  issueDate: Date;
+  expirationDate: Date;
+  medications: Array<{
+    productId: string;
+    quantity: number;
+    dosage: string;
+    duration: string;
+    refillsAllowed: number;
+    refillsUsed: number;
+  }>;
+  imageUrl: string;             // Foto de la receta
+  verifiedAt?: Date;
+  verifiedBy?: string;
+  status: 'pending' | 'verified' | 'rejected' | 'expired';
+}
+
+// Modelo de Recordatorio de Medicacion
+interface MedicationReminder {
+  id: string;
+  userId: string;
+  productId: string;
+  medicationName: string;
+  dosage: string;
+  frequency: 'daily' | 'twice-daily' | 'weekly' | 'custom';
+  times: string[];              // ['08:00', '20:00']
+  startDate: Date;
+  endDate?: Date;
+  isActive: boolean;
+  notificationMethod: 'email' | 'sms' | 'push';
+}`
+      }
+    };
+
+    // ==========================================
+    // Mermaid Diagram Generator
+    // ==========================================
+    function generateMermaidDiagram(config) {
+      const { skillName, ecommerceType, frontend, backend, database, auth } = config;
+      
+      const cleanFrontend = frontend.replace(/\+/g, ' ').split(' ')[0];
+      const cleanBackend = backend.replace(/\+/g, ' ').split(' ')[0];
+      const cleanDatabase = database.replace(/\+/g, ' ').split(' ')[0];
+      const cleanAuth = auth.replace(/\+/g, ' ').split(' ')[0];
+
+      return `flowchart TD
+        INICIO["🚀 INICIO"] --> STACK
+        STACK["💻 STACK"] --> ESTRUCTURA
+        ESTRUCTURA["📁 ESTRUCTURA"] --> MODELOS
+        MODELOS["💾 MODELOS"] --> CLEANCODE
+        CLEANCODE["✨ CLEAN CODE"] --> SEGURIDAD
+        SEGURIDAD["🔐 SEGURIDAD"] --> DESPLIEGUE
+        DESPLIEGUE["🚀 DESPLIEGUE"] --> AUTENTICACION
+        AUTENTICACION["🔐 AUTENTICACION"] --> CHECKLIST
+        CHECKLIST["✅ CHECKLIST"] --> PRODUCCION
+
+        PRODUCCION["🎉 PRODUCCION"]
+
+        classDef paso fill:#e0f2fe,stroke:#0284c7,stroke-width:2,color:#0369a1
+        classDef paso2 fill:#fef3c7,stroke:#d97706,stroke-width:2,color:#92400e
+        classDef paso3 fill:#dcfce7,stroke:#16a34a,stroke-width:2,color:#15803d
+        classDef paso4 fill:#ede9fe,stroke:#7c3aed,stroke-width:2,color:#6d28d9
+        classDef paso5 fill:#fee2e2,stroke:#dc2626,stroke-width:2,color:#b91c1c
+        classDef paso6 fill:#fce7f3,stroke:#db2777,stroke-width:2,color:#9d174d
+        classDef paso7 fill:#ffedd5,stroke:#ea580c,stroke-width:2,color:#c2410c
+        classDef done fill:#34d399,stroke:#059669,stroke-width:3,color:#fff
+
+        class INICIO,STACK,ESTRUCTURA,MODELOS,CLEANCODE,SEGURIDAD,DESPLIEGUE,AUTENTICACION,CHECKLIST paso
+        class PRODUCCION done`;
+    }
+
+    // ==========================================
+    // Template Generator
+    // ==========================================
+    function generateSkillTemplate(config) {
+      const { skillName, ecommerceType, frontend, backend, database, auth, features, specialReqs } = config;
+      const domainData = ecommerceData[ecommerceType];
+      const featuresStr = features.length > 0 ? features.join(', ') : 'carrito de compras, wishlist, busqueda, filtros';
+      
+      // Determine state management based on frontend
+      const stateLib = frontend.includes('Vue') ? 'Pinia' : 'Zustand';
+      const routerLib = frontend.includes('Vue') ? 'Vue Router' : frontend.includes('Next') ? 'Next.js App Router' : 'React Router v6';
+      const fetchLib = frontend.includes('Vue') ? 'Vue Query' : 'TanStack Query v5';
+      
+      // Determine ORM based on database
+      let ormCode = '';
+      let dbEnvVar = '';
+      if (database.includes('MongoDB')) {
+        ormCode = 'mongoose';
+        dbEnvVar = 'MONGODB_URI=mongodb://localhost:27017/ecommerce';
+      } else if (database.includes('PostgreSQL')) {
+        ormCode = 'prisma';
+        dbEnvVar = 'DATABASE_URL=postgresql://user:password@localhost:5432/ecommerce';
+      } else {
+        ormCode = 'drizzle';
+        dbEnvVar = 'DATABASE_URL=mysql://user:password@localhost:3306/ecommerce';
+      }
+
+      return `---
+name: ${skillName}
+description: >
+  ${domainData.description}
+  
+  Stack: ${frontend} con ${database} y ${auth}.
+  
+  Funcionalidades principales: ${featuresStr}.
+  ${specialReqs ? `\n  Requisitos adicionales: ${specialReqs}` : ''}
+---
+
+# Ecommerce de ${ecommerceType} — ${frontend} + ${database}
+
+## Stack
+
+| Capa | Tecnologia |
+|------|------------|
+| Frontend | ${frontend} |
+| Estilos | Tailwind CSS 3.4 |
+| Ruteo | ${routerLib} |
+| Estado global | ${stateLib} |
+| Fetching | ${fetchLib} |
+| Backend | ${backend} |
+| Base de datos | ${database} |
+| Autenticacion | ${auth} |
+| Validacion | Zod |
+| Pagos | Stripe |
+
+## Estructura de Carpetas
+
+\`\`\`
+/
+├── client/                       # Frontend
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ui/              # Componentes base (Button, Input, Modal)
+│   │   │   ├── layout/          # Header, Footer, Sidebar
+│   │   │   ├── products/        # ProductCard, ProductGrid, ProductFilters
+│   │   │   ├── cart/            # CartItem, CartSummary, CartDrawer
+│   │   │   └── checkout/        # CheckoutForm, PaymentForm, OrderSummary
+│   │   ├── pages/               # Paginas/Vistas
+│   │   │   ├── Home.tsx
+│   │   │   ├── Products.tsx
+│   │   │   ├── ProductDetail.tsx
+│   │   │   ├── Cart.tsx
+│   │   │   ├── Checkout.tsx
+│   │   │   └── Account/
+│   │   ├── hooks/               # Custom hooks
+│   │   │   ├── useProducts.ts
+│   │   │   ├── useCart.ts
+│   │   │   └── useAuth.ts
+│   │   ├── stores/              # Estado global (${stateLib})
+│   │   │   ├── cartStore.ts
+│   │   │   ├── authStore.ts
+│   │   │   └── uiStore.ts
+│   │   ├── services/            # Llamadas API
+│   │   │   ├── api.ts           # Cliente base
+│   │   │   ├── products.ts
+│   │   │   ├── orders.ts
+│   │   │   └── auth.ts
+│   │   ├── types/               # TypeScript types
+│   │   │   ├── product.ts
+│   │   │   ├── order.ts
+│   │   │   └── user.ts
+│   │   ├── utils/               # Utilidades
+│   │   └── App.tsx
+│   ├── public/
+│   └── package.json
+│
+├── server/                       # Backend
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── database.ts
+│   │   │   ├── env.ts           # Variables de entorno con Zod
+│   │   │   └── cors.ts
+│   │   ├── controllers/
+│   │   │   ├── productController.ts
+│   │   │   ├── orderController.ts
+│   │   │   ├── userController.ts
+│   │   │   └── paymentController.ts
+│   │   ├── middleware/
+│   │   │   ├── auth.ts
+│   │   │   ├── validate.ts
+│   │   │   ├── errorHandler.ts
+│   │   │   └── rateLimiter.ts
+│   │   ├── models/              # Modelos de DB
+│   │   │   ├── Product.ts
+│   │   │   ├── Order.ts
+│   │   │   └── User.ts
+│   │   ├── routes/
+│   │   │   ├── index.ts
+│   │   │   ├── products.ts
+│   │   │   ├── orders.ts
+│   │   │   └── auth.ts
+│   │   ├── services/
+│   │   │   ├── productService.ts
+│   │   │   ├── orderService.ts
+│   │   │   ├── paymentService.ts
+│   │   │   └── emailService.ts
+│   │   ├── schemas/             # Zod schemas
+│   │   │   ├── productSchema.ts
+│   │   │   ├── orderSchema.ts
+│   │   │   └── userSchema.ts
+│   │   ├── utils/
+│   │   └── app.ts
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── docker-compose.yml
+├── .env.example
+└── README.md
+\`\`\`
+
+## Modelos de Base de Datos
+
+### Producto (${ecommerceType})
+
+\`\`\`typescript
+interface Product {
+${domainData.productFields}
+}
+\`\`\`
+
+### Usuario
+
+\`\`\`typescript
+interface User {
+  id: string;
+  email: string;
+  password: string;              // Hash bcrypt
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  
+  role: 'customer' | 'admin' | 'staff';
+  
+  addresses: Array<{
+    id: string;
+    type: 'shipping' | 'billing';
+    isDefault: boolean;
+    firstName: string;
+    lastName: string;
+    street: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+    phone?: string;
+  }>;
+  
+  preferences: {
+    newsletter: boolean;
+    smsNotifications: boolean;
+    language: string;
+    currency: string;
+  };
+  
+  isEmailVerified: boolean;
+  isActive: boolean;
+  lastLoginAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+\`\`\`
+
+### Orden
+
+\`\`\`typescript
+interface Order {
+  id: string;
+  orderNumber: string;           // ORD-2024-00001
+  userId: string;
+  
+  items: Array<{
+    productId: string;
+    productName: string;
+    productImage: string;
+    sku: string;
+    quantity: number;
+    unitPrice: number;
+    totalPrice: number;
+    variant?: Record<string, string>;  // { size: 'M', color: 'Negro' }
+  }>;
+  
+  subtotal: number;
+  discount: number;
+  discountCode?: string;
+  shipping: number;
+  tax: number;
+  total: number;
+  
+  shippingAddress: {
+    firstName: string;
+    lastName: string;
+    street: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+    phone: string;
+  };
+  
+  billingAddress: {
+    firstName: string;
+    lastName: string;
+    street: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+  };
+  
+  paymentMethod: 'card' | 'paypal' | 'transfer';
+  paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
+  stripePaymentIntentId?: string;
+  
+  status: 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  
+  trackingNumber?: string;
+  trackingUrl?: string;
+  carrier?: string;
+  
+  notes?: string;
+  
+  createdAt: Date;
+  updatedAt: Date;
+  paidAt?: Date;
+  shippedAt?: Date;
+  deliveredAt?: Date;
+}
+\`\`\`
+
+${domainData.extraModels}
+
+## Buenas Practicas y Clean Code
+
+### 1. Tipado Estricto
+
+\`\`\`typescript
+// types/product.ts
+export interface Product {
+${domainData.productFields}
+}
+
+export type ProductCreateInput = Omit<Product, 'id' | 'createdAt' | 'updatedAt'>;
+export type ProductUpdateInput = Partial<ProductCreateInput>;
+
+// Nunca usar 'any', preferir 'unknown' si es necesario
+function processData(data: unknown): Product {
+  const validated = productSchema.parse(data);
+  return validated;
+}
+\`\`\`
+
+### 2. Validacion con Zod
+
+\`\`\`typescript
+// schemas/productSchema.ts
+import { z } from 'zod';
+
+export const productSchema = z.object({
+  name: z.string().min(2).max(200),
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  description: z.string().min(10).max(5000),
+  price: z.number().positive().max(999999.99),
+  sku: z.string().min(3).max(50),
+  stock: z.number().int().min(0),
+  isActive: z.boolean().default(true),
+});
+
+export const productQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  category: z.string().optional(),
+  minPrice: z.coerce.number().positive().optional(),
+  maxPrice: z.coerce.number().positive().optional(),
+  sort: z.enum(['price_asc', 'price_desc', 'newest', 'popular']).default('newest'),
+  search: z.string().max(100).optional(),
+});
+
+export type ProductInput = z.infer<typeof productSchema>;
+export type ProductQuery = z.infer<typeof productQuerySchema>;
+\`\`\`
+
+### 3. Middleware de Validacion
+
+\`\`\`typescript
+// middleware/validate.ts
+import { Request, Response, NextFunction } from 'express';
+import { AnyZodObject, ZodError } from 'zod';
+
+export const validate = (schema: AnyZodObject) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await schema.parseAsync({
+        body: req.body,
+        query: req.query,
+        params: req.params,
+      });
+      next();
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({
+          success: false,
+          message: 'Validation error',
+          errors: error.errors.map(e => ({
+            field: e.path.join('.'),
+            message: e.message,
+          })),
+        });
+      }
+      next(error);
+    }
+  };
+};
+\`\`\`
+
+### 4. Controladores con Try/Catch
+
+\`\`\`typescript
+// controllers/productController.ts
+import { Request, Response, NextFunction } from 'express';
+import { productService } from '../services/productService';
+import { ProductQuery } from '../schemas/productSchema';
+
+export const productController = {
+  async getAll(req: Request, res: Response, next: NextFunction) {
+    try {
+      const query = req.query as ProductQuery;
+      const result = await productService.findAll(query);
+      
+      res.json({
+        success: true,
+        data: result.products,
+        pagination: {
+          page: result.page,
+          limit: result.limit,
+          total: result.total,
+          totalPages: result.totalPages,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async getById(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params;
+      const product = await productService.findById(id);
+      
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          message: 'Producto no encontrado',
+        });
+      }
+      
+      res.json({
+        success: true,
+        data: product,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async create(req: Request, res: Response, next: NextFunction) {
+    try {
+      const product = await productService.create(req.body);
+      
+      res.status(201).json({
+        success: true,
+        data: product,
+        message: 'Producto creado exitosamente',
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+};
+\`\`\`
+
+### 5. Store con ${stateLib}
+
+\`\`\`typescript
+// stores/cartStore.ts
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+interface CartItem {
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  image: string;
+  variant?: Record<string, string>;
+}
+
+interface CartState {
+  items: CartItem[];
+  isOpen: boolean;
+  
+  // Actions
+  addItem: (item: Omit<CartItem, 'quantity'>) => void;
+  removeItem: (productId: string, variant?: Record<string, string>) => void;
+  updateQuantity: (productId: string, quantity: number, variant?: Record<string, string>) => void;
+  clearCart: () => void;
+  toggleCart: () => void;
+  
+  // Computed
+  totalItems: () => number;
+  subtotal: () => number;
+}
+
+export const useCartStore = create<CartState>()(
+  persist(
+    (set, get) => ({
+      items: [],
+      isOpen: false,
+
+      addItem: (item) => {
+        set((state) => {
+          const existingIndex = state.items.findIndex(
+            (i) => i.productId === item.productId && 
+                   JSON.stringify(i.variant) === JSON.stringify(item.variant)
+          );
+
+          if (existingIndex > -1) {
+            const newItems = [...state.items];
+            newItems[existingIndex].quantity += 1;
+            return { items: newItems };
+          }
+
+          return { items: [...state.items, { ...item, quantity: 1 }] };
+        });
+      },
+
+      removeItem: (productId, variant) => {
+        set((state) => ({
+          items: state.items.filter(
+            (i) => !(i.productId === productId && 
+                     JSON.stringify(i.variant) === JSON.stringify(variant))
+          ),
+        }));
+      },
+
+      updateQuantity: (productId, quantity, variant) => {
+        if (quantity < 1) return;
+        
+        set((state) => ({
+          items: state.items.map((item) =>
+            item.productId === productId && 
+            JSON.stringify(item.variant) === JSON.stringify(variant)
+              ? { ...item, quantity }
+              : item
+          ),
+        }));
+      },
+
+      clearCart: () => set({ items: [] }),
+      
+      toggleCart: () => set((state) => ({ isOpen: !state.isOpen })),
+
+      totalItems: () => get().items.reduce((sum, item) => sum + item.quantity, 0),
+      
+      subtotal: () => get().items.reduce(
+        (sum, item) => sum + item.price * item.quantity, 
+        0
+      ),
+    }),
+    {
+      name: 'cart-storage',
+    }
+  )
+);
+\`\`\`
+
+### 6. React Query Hooks
+
+\`\`\`typescript
+// hooks/useProducts.ts
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { productService } from '../services/products';
+import { ProductQuery, Product } from '../types/product';
+
+export const productKeys = {
+  all: ['products'] as const,
+  lists: () => [...productKeys.all, 'list'] as const,
+  list: (filters: ProductQuery) => [...productKeys.lists(), filters] as const,
+  details: () => [...productKeys.all, 'detail'] as const,
+  detail: (id: string) => [...productKeys.details(), id] as const,
+};
+
+export function useProducts(filters: ProductQuery) {
+  return useQuery({
+    queryKey: productKeys.list(filters),
+    queryFn: () => productService.getAll(filters),
+    staleTime: 1000 * 60 * 5, // 5 minutos
+  });
+}
+
+export function useProduct(id: string) {
+  return useQuery({
+    queryKey: productKeys.detail(id),
+    queryFn: () => productService.getById(id),
+    enabled: !!id,
+  });
+}
+
+export function useCreateProduct() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: productService.create,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+    },
+  });
+}
+
+export function useUpdateProduct() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Product> }) =>
+      productService.update(id, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: productKeys.detail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+    },
+  });
+}
+\`\`\`
+
+### 7. Capa de Servicios
+
+\`\`\`typescript
+// services/productService.ts
+import Product from '../models/Product';
+import { ProductInput, ProductQuery } from '../schemas/productSchema';
+import { AppError } from '../utils/errors';
+
+export const productService = {
+  async findAll(query: ProductQuery) {
+    const { page, limit, category, minPrice, maxPrice, sort, search } = query;
+    const skip = (page - 1) * limit;
+
+    const filter: Record<string, unknown> = { isActive: true };
+
+    if (category) filter.category = category;
+    if (minPrice || maxPrice) {
+      filter.price = {};
+      if (minPrice) filter.price.$gte = minPrice;
+      if (maxPrice) filter.price.$lte = maxPrice;
+    }
+    if (search) {
+      filter.$text = { $search: search };
+    }
+
+    const sortOptions: Record<string, 1 | -1> = {
+      price_asc: { price: 1 },
+      price_desc: { price: -1 },
+      newest: { createdAt: -1 },
+      popular: { soldCount: -1 },
+    }[sort] || { createdAt: -1 };
+
+    const [products, total] = await Promise.all([
+      Product.find(filter)
+        .sort(sortOptions)
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Product.countDocuments(filter),
+    ]);
+
+    return {
+      products,
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    };
+  },
+
+  async findById(id: string) {
+    const product = await Product.findById(id).lean();
+    return product;
+  },
+
+  async create(data: ProductInput) {
+    const product = new Product(data);
+    await product.save();
+    return product.toObject();
+  },
+
+  async update(id: string, data: Partial<ProductInput>) {
+    const product = await Product.findByIdAndUpdate(
+      id,
+      { $set: data },
+      { new: true, runValidators: true }
+    );
+    
+    if (!product) {
+      throw new AppError('Producto no encontrado', 404);
+    }
+    
+    return product.toObject();
+  },
+
+  async delete(id: string) {
+    const product = await Product.findByIdAndUpdate(
+      id,
+      { isActive: false },
+      { new: true }
+    );
+    
+    if (!product) {
+      throw new AppError('Producto no encontrado', 404);
+    }
+    
+    return true;
+  },
+};
+\`\`\`
+
+## Seguridad
+
+### Helmet.js - Headers HTTP Seguros
+
+\`\`\`typescript
+// config/security.ts
+import helmet from 'helmet';
+import { Express } from 'express';
+
+export function setupSecurity(app: Express) {
+  app.use(helmet());
+  
+  app.use(
+    helmet.contentSecurityPolicy({
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        scriptSrc: ["'self'"],
+        connectSrc: ["'self'", 'https://api.stripe.com'],
+        frameSrc: ["'self'", 'https://js.stripe.com'],
+      },
+    })
+  );
+  
+  app.use(helmet.hsts({
+    maxAge: 31536000,
+    includeSubDomains: true,
+    preload: true,
+  }));
+}
+\`\`\`
+
+### Rate Limiting
+
+\`\`\`typescript
+// middleware/rateLimiter.ts
+import rateLimit from 'express-rate-limit';
+import RedisStore from 'rate-limit-redis';
+import { redis } from '../config/redis';
+
+// Rate limiter general
+export const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: 100,
+  message: {
+    success: false,
+    message: 'Demasiadas solicitudes, intenta de nuevo en 15 minutos',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: new RedisStore({
+    sendCommand: (...args: string[]) => redis.sendCommand(args),
+  }),
+});
+
+// Rate limiter para autenticacion
+export const authLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hora
+  max: 5,
+  message: {
+    success: false,
+    message: 'Demasiados intentos de inicio de sesion. Intenta en 1 hora',
+  },
+  skipSuccessfulRequests: true,
+});
+
+// Rate limiter para API de pagos
+export const paymentLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minuto
+  max: 10,
+  message: {
+    success: false,
+    message: 'Demasiadas solicitudes de pago. Espera un momento',
+  },
+});
+\`\`\`
+
+### Sanitizacion de Inputs
+
+\`\`\`typescript
+// middleware/sanitize.ts
+import mongoSanitize from 'express-mongo-sanitize';
+import xss from 'xss';
+
+// Para MongoDB - prevenir NoSQL injection
+export const sanitizeMongo = mongoSanitize({
+  replaceWith: '_',
+  onSanitize: ({ req, key }) => {
+    console.warn(\`Intento de NoSQL injection detectado: \${key}\`);
+  },
+});
+
+// Sanitizar strings contra XSS
+export function sanitizeString(input: string): string {
+  return xss(input, {
+    whiteList: {},
+    stripIgnoreTag: true,
+    stripIgnoreTagBody: ['script'],
+  });
+}
+
+// Middleware para sanitizar body
+export function sanitizeBody(req: Request, res: Response, next: NextFunction) {
+  if (req.body) {
+    req.body = sanitizeObject(req.body);
+  }
+  next();
+}
+
+function sanitizeObject(obj: Record<string, unknown>): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = {};
+  
+  for (const [key, value] of Object.entries(obj)) {
+    if (typeof value === 'string') {
+      sanitized[key] = sanitizeString(value);
+    } else if (typeof value === 'object' && value !== null) {
+      sanitized[key] = Array.isArray(value)
+        ? value.map(v => typeof v === 'string' ? sanitizeString(v) : v)
+        : sanitizeObject(value as Record<string, unknown>);
+    } else {
+      sanitized[key] = value;
+    }
+  }
+  
+  return sanitized;
+}
+\`\`\`
+
+### Variables de Entorno con Zod
+
+\`\`\`typescript
+// config/env.ts
+import { z } from 'zod';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.coerce.number().default(3000),
+  
+  // Database
+  DATABASE_URL: z.string().url(),
+  
+  // JWT - NUNCA hardcodear estos valores
+  JWT_SECRET: z.string().min(32),
+  JWT_EXPIRES_IN: z.string().default('15m'),
+  JWT_REFRESH_SECRET: z.string().min(32),
+  JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  
+  // Stripe
+  STRIPE_SECRET_KEY: z.string().startsWith('sk_'),
+  STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_'),
+  
+  // CORS
+  CORS_ORIGIN: z.string().url(),
+  
+  // Redis (opcional)
+  REDIS_URL: z.string().url().optional(),
+  
+  // Email
+  SMTP_HOST: z.string(),
+  SMTP_PORT: z.coerce.number(),
+  SMTP_USER: z.string(),
+  SMTP_PASS: z.string(),
+  
+  // Frontend URL
+  FRONTEND_URL: z.string().url(),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('Variables de entorno invalidas:');
+  console.error(parsed.error.flatten().fieldErrors);
+  process.exit(1);
+}
+
+export const env = parsed.data;
+\`\`\`
+
+### CORS Configurado
+
+\`\`\`typescript
+// config/cors.ts
+import cors from 'cors';
+import { env } from './env';
+
+const allowedOrigins = [
+  env.FRONTEND_URL,
+  // Agregar mas origenes si es necesario
+];
+
+export const corsOptions: cors.CorsOptions = {
+  origin: (origin, callback) => {
+    // Permitir requests sin origin (mobile apps, Postman)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('No permitido por CORS'));
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  exposedHeaders: ['X-Total-Count', 'X-Page', 'X-Limit'],
+  maxAge: 86400, // 24 horas
+};
+\`\`\`
+
+### JWT con Refresh Tokens
+
+\`\`\`typescript
+// services/tokenService.ts
+import jwt from 'jsonwebtoken';
+import { env } from '../config/env';
+import { redis } from '../config/redis';
+
+interface TokenPayload {
+  userId: string;
+  role: string;
+}
+
+export const tokenService = {
+  generateAccessToken(payload: TokenPayload): string {
+    return jwt.sign(payload, env.JWT_SECRET, {
+      expiresIn: env.JWT_EXPIRES_IN,
+    });
+  },
+
+  generateRefreshToken(payload: TokenPayload): string {
+    return jwt.sign(payload, env.JWT_REFRESH_SECRET, {
+      expiresIn: env.JWT_REFRESH_EXPIRES_IN,
+    });
+  },
+
+  verifyAccessToken(token: string): TokenPayload {
+    return jwt.verify(token, env.JWT_SECRET) as TokenPayload;
+  },
+
+  verifyRefreshToken(token: string): TokenPayload {
+    return jwt.verify(token, env.JWT_REFRESH_SECRET) as TokenPayload;
+  },
+
+  async storeRefreshToken(userId: string, token: string): Promise<void> {
+    const key = \`refresh_token:\${userId}\`;
+    await redis.set(key, token, 'EX', 7 * 24 * 60 * 60); // 7 dias
+  },
+
+  async invalidateRefreshToken(userId: string): Promise<void> {
+    const key = \`refresh_token:\${userId}\`;
+    await redis.del(key);
+  },
+
+  async isRefreshTokenValid(userId: string, token: string): Promise<boolean> {
+    const key = \`refresh_token:\${userId}\`;
+    const storedToken = await redis.get(key);
+    return storedToken === token;
+  },
+
+  generateTokenPair(payload: TokenPayload) {
+    return {
+      accessToken: this.generateAccessToken(payload),
+      refreshToken: this.generateRefreshToken(payload),
+    };
+  },
+};
+\`\`\`
+
+## Despliegue en VPS
+
+### Dockerfile
+
+\`\`\`dockerfile
+# Dockerfile
+FROM node:20-alpine AS base
+
+# Instalar dependencias solo cuando sea necesario
+FROM base AS deps
+RUN apk add --no-cache libc6-compat
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --only=production
+
+# Build
+FROM base AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+# Production
+FROM base AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 expressjs
+
+COPY --from=builder /app/dist ./dist
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+
+USER expressjs
+
+EXPOSE 3000
+
+CMD ["node", "dist/app.js"]
+\`\`\`
+
+### docker-compose.yml
+
+\`\`\`yaml
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+      - redis
+    networks:
+      - app-network
+
+  db:
+    image: ${database.includes('MongoDB') ? 'mongo:7' : database.includes('PostgreSQL') ? 'postgres:16-alpine' : 'mysql:8'}
+    restart: unless-stopped
+    environment:
+      ${database.includes('MongoDB') ? 'MONGO_INITDB_ROOT_USERNAME: root\n      MONGO_INITDB_ROOT_PASSWORD: \${DB_PASSWORD}' : database.includes('PostgreSQL') ? 'POSTGRES_USER: ecommerce\n      POSTGRES_PASSWORD: \${DB_PASSWORD}\n      POSTGRES_DB: ecommerce' : 'MYSQL_ROOT_PASSWORD: \${DB_PASSWORD}\n      MYSQL_DATABASE: ecommerce'}
+    volumes:
+      - db-data:/var/lib/${database.includes('MongoDB') ? 'mongodb' : database.includes('PostgreSQL') ? 'postgresql/data' : 'mysql'}
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --requirepass \${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-network
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      - app
+    networks:
+      - app-network
+
+volumes:
+  db-data:
+  redis-data:
+
+networks:
+  app-network:
+    driver: bridge
+\`\`\`
+
+### Configuracion Nginx
+
+\`\`\`nginx
+# nginx/nginx.conf
+events {
+    worker_connections 1024;
+}
+
+http {
+    upstream api {
+        server app:3000;
+    }
+
+    # Redirect HTTP to HTTPS
+    server {
+        listen 80;
+        server_name tu-dominio.com www.tu-dominio.com;
+        
+        location /.well-known/acme-challenge/ {
+            root /var/www/certbot;
+        }
+        
+        location / {
+            return 301 https://\$host\$request_uri;
+        }
+    }
+
+    # HTTPS Server
+    server {
+        listen 443 ssl http2;
+        server_name tu-dominio.com www.tu-dominio.com;
+
+        ssl_certificate /etc/letsencrypt/live/tu-dominio.com/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/tu-dominio.com/privkey.pem;
+        
+        ssl_session_timeout 1d;
+        ssl_session_cache shared:SSL:50m;
+        ssl_session_tickets off;
+
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256;
+        ssl_prefer_server_ciphers off;
+
+        # HSTS
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+        # Security headers
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-XSS-Protection "1; mode=block" always;
+
+        location /api {
+            proxy_pass http://api;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade \$http_upgrade;
+            proxy_set_header Connection 'upgrade';
+            proxy_set_header Host \$host;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_cache_bypass \$http_upgrade;
+        }
+
+        location / {
+            root /var/www/html;
+            try_files \$uri \$uri/ /index.html;
+        }
+    }
+}
+\`\`\`
+
+### .env.example
+
+\`\`\`bash
+# Server
+NODE_ENV=production
+PORT=3000
+
+# Database
+${dbEnvVar}
+DB_PASSWORD=tu_password_seguro_aqui
+
+# JWT
+JWT_SECRET=tu_jwt_secret_minimo_32_caracteres_aqui
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_SECRET=tu_refresh_secret_minimo_32_caracteres
+JWT_REFRESH_EXPIRES_IN=7d
+
+# Stripe
+STRIPE_SECRET_KEY=sk_live_xxx
+STRIPE_WEBHOOK_SECRET=whsec_xxx
+
+# CORS
+CORS_ORIGIN=https://tu-dominio.com
+FRONTEND_URL=https://tu-dominio.com
+
+# Redis
+REDIS_URL=redis://:password@localhost:6379
+REDIS_PASSWORD=tu_redis_password
+
+# Email
+SMTP_HOST=smtp.tuservidor.com
+SMTP_PORT=587
+SMTP_USER=tu@email.com
+SMTP_PASS=tu_password_smtp
+\`\`\`
+
+### Comandos de Despliegue
+
+\`\`\`bash
+# 1. Conectar al VPS
+ssh user@tu-servidor.com
+
+# 2. Instalar Docker y Docker Compose
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo usermod -aG docker \$USER
+
+# 3. Clonar repositorio
+git clone https://github.com/tu-usuario/tu-repo.git
+cd tu-repo
+
+# 4. Crear archivo .env
+cp .env.example .env
+nano .env  # Editar con valores reales
+
+# 5. Obtener certificados SSL con Certbot
+docker run -it --rm \\
+  -v \$(pwd)/certbot/conf:/etc/letsencrypt \\
+  -v \$(pwd)/certbot/www:/var/www/certbot \\
+  certbot/certbot certonly --webroot \\
+  --webroot-path=/var/www/certbot \\
+  -d tu-dominio.com -d www.tu-dominio.com
+
+# 6. Iniciar servicios
+docker-compose up -d
+
+# 7. Ver logs
+docker-compose logs -f app
+
+# 8. Renovar certificados (agregar a crontab)
+0 0 1 * * docker run --rm -v \$(pwd)/certbot/conf:/etc/letsencrypt certbot/certbot renew
+\`\`\`
+
+### PM2 Configuration (alternativa sin Docker)
+
+\`\`\`javascript
+// ecosystem.config.js
+module.exports = {
+  apps: [{
+    name: 'ecommerce-api',
+    script: 'dist/app.js',
+    instances: 'max',
+    exec_mode: 'cluster',
+    autorestart: true,
+    watch: false,
+    max_memory_restart: '1G',
+    env_production: {
+      NODE_ENV: 'production',
+      PORT: 3000,
+    },
+    error_file: './logs/err.log',
+    out_file: './logs/out.log',
+    log_file: './logs/combined.log',
+    time: true,
+  }],
+};
+\`\`\`
+
+### GitHub Actions CI/CD
+
+\`\`\`yaml
+# .github/workflows/deploy.yml
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: \${{ secrets.VPS_HOST }}
+          username: \${{ secrets.VPS_USER }}
+          key: \${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /var/www/ecommerce
+            git pull origin main
+            docker-compose down
+            docker-compose build --no-cache
+            docker-compose up -d
+            docker system prune -f
+\`\`\`
+
+### Firewall UFW
+
+\`\`\`bash
+# Configuracion basica de UFW
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+
+# Permitir SSH
+sudo ufw allow 22/tcp
+
+# Permitir HTTP y HTTPS
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+
+# Habilitar firewall
+sudo ufw enable
+
+# Ver estado
+sudo ufw status verbose
+\`\`\`
+
+## Autenticacion con ${auth}
+
+\`\`\`typescript
+// middleware/auth.ts
+import { Request, Response, NextFunction } from 'express';
+import { tokenService } from '../services/tokenService';
+import { userService } from '../services/userService';
+import { AppError } from '../utils/errors';
+
+export interface AuthRequest extends Request {
+  user?: {
+    id: string;
+    email: string;
+    role: 'customer' | 'admin' | 'staff';
+  };
+}
+
+export const authenticate = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader?.startsWith('Bearer ')) {
+      throw new AppError('Token de autenticacion requerido', 401);
+    }
+
+    const token = authHeader.split(' ')[1];
+    const payload = tokenService.verifyAccessToken(token);
+
+    const user = await userService.findById(payload.userId);
+    if (!user || !user.isActive) {
+      throw new AppError('Usuario no encontrado o inactivo', 401);
+    }
+
+    req.user = {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    };
+
+    next();
+  } catch (error) {
+    if (error instanceof jwt.TokenExpiredError) {
+      return res.status(401).json({
+        success: false,
+        message: 'Token expirado',
+        code: 'TOKEN_EXPIRED',
+      });
+    }
+    next(error);
+  }
+};
+
+export const requireAdmin = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      message: 'No autenticado',
+    });
+  }
+
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({
+      success: false,
+      message: 'Acceso denegado. Se requieren permisos de administrador',
+    });
+  }
+
+  next();
+};
+
+export const requireStaffOrAdmin = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      message: 'No autenticado',
+    });
+  }
+
+  if (!['admin', 'staff'].includes(req.user.role)) {
+    return res.status(403).json({
+      success: false,
+      message: 'Acceso denegado. Se requieren permisos de staff',
+    });
+  }
+
+  next();
+};
+\`\`\`
+
+## Reglas de Clean Code
+
+1. **Una funcion, una responsabilidad**: Cada funcion debe hacer una sola cosa bien. Si necesita hacer mas, dividirla.
+
+2. **Nombres descriptivos**: Variables y funciones con nombres que expliquen su proposito. \`getUserById\` en vez de \`get\`.
+
+3. **Evitar comentarios obvios**: El codigo debe ser autoexplicativo. Comentar solo el "por que", no el "que".
+
+4. **Manejo de errores explicito**: Siempre usar try/catch y devolver errores significativos al cliente.
+
+5. **DRY (Don't Repeat Yourself)**: Extraer logica repetida a funciones o hooks reutilizables.
+
+6. **Constantes sobre magic numbers**: \`const MAX_ITEMS_PER_PAGE = 20\` en vez de usar \`20\` directamente.
+
+7. **Early returns**: Salir temprano de funciones en vez de anidar condicionales.
+
+8. **Inmutabilidad**: Preferir \`const\`, spread operators y metodos que no mutan (\`map\`, \`filter\`).
+
+9. **Separacion de concerns**: Mantener logica de negocio separada de logica de presentacion y de acceso a datos.
+
+## Checklist antes de entregar codigo
+
+- [ ] Todos los tipos de TypeScript estan definidos (sin \`any\`)
+- [ ] Las validaciones con Zod estan implementadas en todos los endpoints
+- [ ] Los errores se manejan apropiadamente y devuelven mensajes utiles
+- [ ] Las variables de entorno estan validadas con Zod
+- [ ] El rate limiting esta configurado en endpoints sensibles
+- [ ] Los inputs estan sanitizados contra XSS y NoSQL injection
+- [ ] CORS esta configurado solo para origenes permitidos
+- [ ] Los tokens JWT tienen expiracion corta con refresh tokens
+- [ ] Helmet.js esta configurado con headers de seguridad
+- [ ] El Dockerfile esta optimizado para produccion
+- [ ] Los tests unitarios cubren la logica critica
+- [ ] La documentacion de la API esta actualizada
+`;
+    }
+
+    // ==========================================
+    // LocalStorage Management (5 hour expiration)
+    // ==========================================
+    const EXPIRATION_MS = 5 * 60 * 60 * 1000; // 5 hours
+
+    function saveToLocalStorage(skillName, ecommerceType, content, diagram) {
+      const key = `skillmd_${skillName.replace(/\s+/g, '_')}`;
+      const data = {
+        content,
+        diagram,
+        skillName,
+        ecommerceType,
+        generatedAt: Date.now(),
+        expiresAt: Date.now() + EXPIRATION_MS
+      };
+      localStorage.setItem(key, JSON.stringify(data));
+      loadSavedSkills();
+    }
+
+    function getSavedSkills() {
+      const skills = [];
+      const now = Date.now();
+      
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('skillmd_')) {
+          try {
+            const data = JSON.parse(localStorage.getItem(key));
+            if (data && data.expiresAt > now) {
+              skills.push({ key, ...data });
+            } else if (data) {
+              localStorage.removeItem(key);
+            }
+          } catch (e) {
+            localStorage.removeItem(key);
+          }
+        }
+      }
+      
+      return skills.sort((a, b) => b.generatedAt - a.generatedAt);
+    }
+
+    function deleteSavedSkill(key) {
+      localStorage.removeItem(key);
+      loadSavedSkills();
+    }
+
+    function formatTimeAgo(timestamp) {
+      const seconds = Math.floor((Date.now() - timestamp) / 1000);
+      if (seconds < 60) return 'hace un momento';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `hace ${minutes}m`;
+      const hours = Math.floor(minutes / 60);
+      return `hace ${hours}h ${minutes % 60}m`;
+    }
+
+    function formatTimeRemaining(expiresAt) {
+      const remaining = expiresAt - Date.now();
+      if (remaining <= 0) return 'expirado';
+      const hours = Math.floor(remaining / (60 * 60 * 1000));
+      const minutes = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+      return `expira en ${hours}h ${minutes}m`;
+    }
+
+    function loadSavedSkills() {
+      const skills = getSavedSkills();
+      elements.savedCount.textContent = skills.length;
+
+      if (skills.length === 0) {
+        elements.savedSkillsList.innerHTML = `
+          <div class="no-saved-skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+            <p>No hay skills guardados</p>
+            <p style="font-size: 11px; margin-top: 4px;">Los skills se guardan por 5 horas</p>
+          </div>
+        `;
+        return;
+      }
+
+      elements.savedSkillsList.innerHTML = skills.map(skill => `
+        <div class="saved-skill-card" data-key="${skill.key}">
+          <div class="skill-name">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            ${escapeHtml(skill.skillName)}
+          </div>
+          <div class="skill-type">${escapeHtml(skill.ecommerceType)}</div>
+          <div class="skill-meta">
+            <span>${formatTimeAgo(skill.generatedAt)}</span>
+            <span class="expires">${formatTimeRemaining(skill.expiresAt)}</span>
+            <button class="delete-btn" data-key="${skill.key}" title="Eliminar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.saved-skill-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.delete-btn')) {
+            e.stopPropagation();
+            deleteSavedSkill(e.target.closest('.delete-btn').dataset.key);
+            return;
+          }
+          loadSkillFromCache(card.dataset.key);
+        });
+      });
+    }
+
+    function loadSkillFromCache(key) {
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        if (data && data.expiresAt > Date.now()) {
+          state.currentContent = data.content;
+          state.currentDiagram = data.diagram || null;
+          state.isFromCache = true;
+          displayOutput(data.content, true);
+          
+          elements.sidebar.classList.remove('open');
+          elements.overlay.classList.remove('active');
+        }
+      } catch (e) {
+        console.error('Error loading from cache:', e);
+      }
+    }
+
+    // ==========================================
+    // UI Helpers
+    // ==========================================
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function highlightMarkdown(content) {
+      let html = escapeHtml(content);
+      
+      html = html.replace(/^(---[\s\S]*?---)/m, '<span class="md-frontmatter">$1</span>');
+      html = html.replace(/^(# .*)$/gm, '<span class="md-header md-header-1">$1</span>');
+      html = html.replace(/^(## .*)$/gm, '<span class="md-header md-header-2">$1</span>');
+      html = html.replace(/^(### .*)$/gm, '<span class="md-header md-header-3">$1</span>');
+      html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, '<div class="md-code-block">$2</div>');
+      html = html.replace(/`([^`]+)`/g, '<span class="md-inline-code">$1</span>');
+      html = html.replace(/- \[ \]/g, '<span class="md-checkbox">☐</span>');
+      html = html.replace(/- \[x\]/g, '<span class="md-checkbox">☑</span>');
+      html = html.replace(/^(\s*[-*] .*)$/gm, '<span class="md-list-item">$1</span>');
+      
+      return html;
+    }
+
+    function displayOutput(content, fromCache = false) {
+      elements.outputActions.style.display = 'flex';
+      elements.cacheBadge.style.display = fromCache ? 'inline' : 'none';
+      elements.localBadge.style.display = fromCache ? 'none' : 'inline';
+      elements.outputContent.innerHTML = `<div class="markdown-output">${highlightMarkdown(content)}</div>`;
+    }
+
+    function displayError(title, message) {
+      elements.outputContent.innerHTML = `
+        <div class="error-message">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div class="error-content">
+            <h4>${escapeHtml(title)}</h4>
+            <p>${escapeHtml(message)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // Tags Management
+    // ==========================================
+    function addTag(text) {
+      const tag = text.trim();
+      if (tag && !state.features.includes(tag)) {
+        state.features.push(tag);
+        renderTags();
+      }
+    }
+
+    function removeTag(index) {
+      state.features.splice(index, 1);
+      renderTags();
+    }
+
+    function renderTags() {
+      const tags = state.features.map((tag, i) => `
+        <span class="tag">
+          ${escapeHtml(tag)}
+          <button class="remove-tag" data-index="${i}">&times;</button>
+        </span>
+      `).join('');
+      
+      elements.tagsContainer.innerHTML = tags + `<input type="text" class="tags-input" id="tagsInput" placeholder="${state.features.length ? '' : 'ej: carrito de compras, wishlist, filtros...'}">`;
+      
+      const newInput = document.getElementById('tagsInput');
+      newInput.addEventListener('keydown', handleTagInput);
+      newInput.focus();
+      
+      document.querySelectorAll('.remove-tag').forEach(btn => {
+        btn.addEventListener('click', () => removeTag(parseInt(btn.dataset.index)));
+      });
+    }
+
+    function handleTagInput(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addTag(e.target.value);
+        e.target.value = '';
+      }
+    }
+
+    // ==========================================
+    // Generate Skill (Local)
+    // ==========================================
+    function generateSkill() {
+      const skillName = elements.skillName.value.trim();
+
+      if (!skillName) {
+        displayError('Nombre requerido', 'Por favor ingresa un nombre para el skill.');
+        return;
+      }
+      if (!state.selectedEcommerceType) {
+        displayError('Tipo requerido', 'Por favor selecciona un tipo de ecommerce.');
+        return;
+      }
+
+      const config = {
+        skillName,
+        ecommerceType: state.selectedEcommerceType,
+        frontend: elements.frontend.value,
+        backend: elements.backend.value,
+        database: elements.database.value,
+        auth: elements.auth.value,
+        features: state.features,
+        specialReqs: elements.specialRequirements.value.trim()
+      };
+
+      const content = generateSkillTemplate(config);
+      const diagram = generateMermaidDiagram(config);
+      
+      state.currentContent = content;
+      state.currentDiagram = diagram;
+      state.isFromCache = false;
+      
+      saveToLocalStorage(skillName, state.selectedEcommerceType, content, diagram);
+      displayOutput(content, false);
+    }
+
+    // ==========================================
+    // Event Listeners
+    // ==========================================
+    
+    elements.ecommerceTypes.addEventListener('click', (e) => {
+      const card = e.target.closest('.ecommerce-type-card');
+      if (card) {
+        document.querySelectorAll('.ecommerce-type-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        state.selectedEcommerceType = card.dataset.value;
+      }
+    });
+
+    elements.tagsInput.addEventListener('keydown', handleTagInput);
+    elements.tagsContainer.addEventListener('click', () => {
+      document.getElementById('tagsInput').focus();
+    });
+
+    elements.generateBtn.addEventListener('click', generateSkill);
+
+    elements.diagramBtn.addEventListener('click', () => {
+      if (state.currentContent) {
+        sessionStorage.setItem('skillmd_diagram_content', state.currentContent);
+        const win = window.open('diagram-viewer.html', '_blank');
+        if (win) {
+          win.focus();
+        }
+      }
+    });
+
+    elements.copyBtn.addEventListener('click', async () => {
+      if (state.currentContent) {
+        try {
+          await navigator.clipboard.writeText(state.currentContent);
+          elements.copyBtn.classList.add('success');
+          elements.copyBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Copiado!
+          `;
+          setTimeout(() => {
+            elements.copyBtn.classList.remove('success');
+            elements.copyBtn.innerHTML = `
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copiar
+            `;
+          }, 2000);
+        } catch (err) {
+          console.error('Failed to copy:', err);
+        }
+      }
+    });
+
+    elements.downloadBtn.addEventListener('click', () => {
+      if (state.currentContent) {
+        const skillName = elements.skillName.value.trim() || 'SKILL';
+        const blob = new Blob([state.currentContent], { type: 'text/markdown' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${skillName}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    });
+
+    elements.sidebarToggle.addEventListener('click', () => {
+      elements.sidebar.classList.toggle('open');
+      elements.overlay.classList.toggle('active');
+    });
+
+    elements.overlay.addEventListener('click', () => {
+      elements.sidebar.classList.remove('open');
+      elements.overlay.classList.remove('active');
+    });
+
+    // ==========================================
+    // Initialize
+    // ==========================================
+    function init() {
+      loadSavedSkills();
+      setInterval(() => {
+        loadSavedSkills();
+      }, 60000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
